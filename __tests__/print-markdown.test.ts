@@ -64,6 +64,23 @@ test('escapes Markdown characters in asset names', () => {
   expect(output).toContain('\\_app/asset\\_name\\*\\`\\$\\|.js');
 });
 
+test('escapes pipes in module names', () => {
+  const chunkModule = getAssetDiff(
+    './src/a|b.ts',
+    { size: 0, gzipSize: null },
+    { size: 1, gzipSize: null },
+  );
+
+  const output = printChunkModulesTable({
+    added: [chunkModule],
+    removed: [],
+    bigger: [],
+    smaller: [],
+  });
+
+  expect(output).toContain('`src/a\\|b.ts`');
+});
+
 test('does not display module information when it does not exist', async () => {
   const statsDiff = getChunkModuleDiff(beforeStats, beforeStats);
 

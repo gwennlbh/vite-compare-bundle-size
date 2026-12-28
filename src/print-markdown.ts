@@ -144,7 +144,7 @@ const CHUNK_TABLE_HEADERS = makeHeader(['File', 'Δ', 'Size']);
 
 function printChunkModuleRow(chunkModule: AssetDiff): string {
   const emoji = getDiffEmoji(chunkModule);
-  const chunkName = getTrimmedChunkName(chunkModule);
+  const chunkName = getTrimmedChunkName(chunkModule).replaceAll('|', '\\|');
 
   return [
     `\`${chunkName}\``,

@@ -37259,8 +37259,9 @@ function formatFileSizeIEC(bytes, precision = 2) {
     if (bytes == null || Number.isNaN(bytes)) {
         return 'N/A';
     }
-    if (bytes === 0)
+    if (bytes === 0) {
         return `0 ${denominations[0]}`;
+    }
     const absBytes = Math.abs(bytes);
     const denominationIndex = Math.floor(Math.log(absBytes) / Math.log(BYTES_PER_KILOBYTE));
     const value = absBytes / BYTES_PER_KILOBYTE ** denominationIndex;
@@ -37295,8 +37296,9 @@ ${columns
 const TOTAL_HEADERS = makeHeader(['Files count', 'Total bundle size', '% Changed']);
 const TABLE_HEADERS = makeHeader(['Asset', 'File Size', '% Changed']);
 function signFor(num) {
-    if (num === 0)
+    if (num === 0) {
         return '';
+    }
     return num > 0 ? '+' : '-';
 }
 function toFileSizeDiff(oldSize, newSize, diff) {
@@ -37323,7 +37325,12 @@ function toFileSizeDiffCell(asset) {
     return lines.join('<br />');
 }
 function printAssetTableRow(asset) {
-    return [asset.name, toFileSizeDiffCell(asset), conditionalPercentage(asset.diffPercentage)].join(' | ');
+    const escapedAssetName = asset.name.replaceAll(/([_*`$|])/g, '\\$1');
+    return [
+        escapedAssetName,
+        toFileSizeDiffCell(asset),
+        conditionalPercentage(asset.diffPercentage),
+    ].join(' | ');
 }
 function printAssetTablesByGroup(statsDiff, describeAssetsOptions = {
     added: true,
@@ -37374,7 +37381,7 @@ const getTrimmedChunkName = (chunkModule) => {
 const CHUNK_TABLE_HEADERS = makeHeader(['File', 'Δ', 'Size']);
 function printChunkModuleRow(chunkModule) {
     const emoji = getDiffEmoji(chunkModule);
-    const chunkName = getTrimmedChunkName(chunkModule);
+    const chunkName = getTrimmedChunkName(chunkModule).replaceAll('|', '\\|');
     return [
         `\`${chunkName}\``,
         `${emoji} ${chunkModule.diff >= 0 ? '+' : '-'}${formatFileSizeIEC(chunkModule.diff)}${Number.isFinite(chunkModule.diffPercentage)
@@ -37384,8 +37391,9 @@ function printChunkModuleRow(chunkModule) {
     ].join(' | ');
 }
 function printChunkModulesTable(statsDiff) {
-    if (!statsDiff)
+    if (!statsDiff) {
         return '';
+    }
     const changedModules = [
         ...statsDiff.added,
         ...statsDiff.removed,
@@ -37555,8 +37563,9 @@ async function run() {
         await Promise.all(promises);
     }
     catch (error) {
-        if (error instanceof Error)
+        if (error instanceof Error) {
             setFailed(error.message);
+        }
     }
 }
 run();
